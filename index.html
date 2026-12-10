@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TomJos Selling Mark X Company</title>
+<meta name="description" content="TomJos sells quality Toyota Mark X cars in Kenya. See prices, photos and specs, then message us on WhatsApp.">
+<meta name="theme-color" content="#1d1f22">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TomJos">
+<meta property="og:title" content="TomJos | Toyota Mark X cars for sale">
+<meta property="og:description" content="Quality Toyota Mark X cars with prices, photos and specs. Message us on WhatsApp.">
+<meta property="og:url" content="https://tomjos-website-4rfm.vercel.app/">
+<meta property="og:image" content="https://tomjos-website-4rfm.vercel.app/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{
@@ -89,6 +102,13 @@ section.blk{padding:3rem 0;border-top:1.5px solid var(--line)}
 .btn{display:inline-block;font:inherit;font-weight:500;cursor:pointer;text-decoration:none;background:var(--ink);color:var(--bg);border:1.5px solid var(--ink);border-radius:2rem;padding:.6rem 1.3rem}
 .btn.alt{background:none;color:var(--ink)}
 .enq{margin-top:1.25rem}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem .75rem;margin-top:.75rem}
+.price{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:1.5rem;line-height:1.1}
+.status{font-size:.85rem;font-weight:500;color:#fff;border-radius:2rem;padding:.1rem .7rem;white-space:nowrap}
+.status[data-s="Available"]{background:#2e7d4f}
+.status[data-s="Reserved"]{background:#8a5a00}
+.status[data-s="Sold"]{background:#6a6d72}
+.card.sold .pic{filter:grayscale(1);opacity:.7}
 footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 </style>
 </head>
@@ -134,7 +154,7 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
     <img class="big" id="heroCar" alt="White Toyota Mark X G’s" src="">
   </section>
 
-  <section id="cars"><h2 class="sec">Our car</h2>
+  <section id="cars"><h2 class="sec">Our cars</h2>
   <div class="bar" id="bar" role="group" aria-label="Filter by group"></div>
   <div class="grid" id="grid"></div></section>
 
@@ -142,7 +162,7 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
     <div class="two">
       <div><p>TomJos Selling Mark X Company is a home for Toyota Mark X buyers and sellers. Buy smart, sell better: we help you understand the differences between the trims, so you know what you’re looking at before you ask about a car.</p>
       <p>The Mark X is a rear-wheel-drive V6 sedan, sold from 2004 to 2019. It is known for a smooth engine, a comfortable ride and a sporty look.</p></div>
-      <div class="facts">
+      <div class="facts" id="aboutFacts">
         <div><b>Real photos</b><span>every picture is of the actual car</span></div>
         <div><b>Toyota Mark X G’s</b><span>ask us for the year, engine and papers</span></div>
       </div>
@@ -189,16 +209,19 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
   </div>
 </div>
 
+<script src="config.js"></script>
 <script>
 (function(){
-  var IMG={cover:'Toyota_MARK_X_250S_Final_Edition__(DBA-GRX130-AETSH(A)).jpg',gal:['Toyota_MARK_X_250S_Final_Edition__(DBA-GRX130-AETSH(A)).jpg','Toyota_MARK_X_250S_GR_SPORT_(DBA-GRX130-VLBTS)_front.jpg','Toyota_Mark_X_+M_Super_Charger_Unmarked_car.jpg','Toyota_Mark_X_250G_Yellow_Label.jpg','Toyota_Mark_X_2.5L_Premium_(GRX130)_front.jpg','Toyota_Mark_X_250G_GRX130.jpg','2012_Toyota_Mark-X_01.jpg','2009_Toyota_Mark-X_05.jpg','2009_Toyota_Mark-X_03.jpg','2004_Toyota_Mark-X_01.jpg','2004_Toyota_Mark-X_02.jpg' ]};
+  var IMG={cover:'images/mark-x-1.jpg',gal:['images/mark-x-1.jpg','images/mark-x-2.jpg','images/mark-x-4.jpg','images/mark-x-5.jpg']};
   var CARS=[
-    {name:"Mark X G’s",years:"—",type:"G’s",color:"#e8e8ea",engine:"—",power:"—",gear:"Automatic with paddle shifters",drive:"—",weight:"—",photos:IMG.gal,cover:IMG.cover,desc:"A white G’s sport model with the facelift “X” grille, dark alloy wheels with red brake calipers, quad exhaust tips, sports pedals and a red-stitched interior."},
+    {name:"Mark X G’s",years:"2019",type:"G’s",color:"#e8e8ea",engine:"3.5L V6 petrol (2GR-FSE)",power:"318 PS (234 kW)",gear:"Automatic with paddle shifters",drive:"Rear-wheel drive",weight:"About 1,550 kg",price:1500000,status:"Available",photos:IMG.gal,cover:IMG.cover,desc:"A white G’s sport model with the facelift “X” grille, dark alloy wheels with red brake calipers, quad exhaust tips, sports pedals and a red-stitched interior."},
   ];
   var PHONE="254795479464", PHONE_SHOW="+254 795 479 464", EMAIL="ombuiphelix014@gmail.com"; /* replace with your real details */
   var filter="All", last=null, cur=null;
   var grid=document.getElementById("grid"), bar=document.getElementById("bar"), veil=document.getElementById("veil");
 
+  function ksh(n){ return Number(n).toLocaleString("en-US"); }
+  function fmtPrice(c){ return c.price ? "KSh "+ksh(c.price) : "Ask for price"; }
   function art(shape){ return '<use href="#'+shape+'"/>'; }
 
   function buildBar(){
@@ -222,10 +245,14 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
       var b=document.createElement("button"); b.className="card"; b.style.setProperty("--c",c.color);
       b.setAttribute("aria-label","Open details for "+c.name);
       b.innerHTML=(c.photos?'<img class="pic" alt="'+c.name+'" src="'+(c.cover||c.photos[0])+'">':'<svg viewBox="0 0 400 120" aria-hidden="true">'+art("sedan")+'</svg>')+
-        '<h3></h3><div class="meta"></div><div class="hp"></div>';
+        '<h3></h3><div class="meta"></div><div class="hp"></div><div class="row"><span class="price"></span><span class="status"></span></div>';
       b.querySelector("h3").textContent=c.name;
       b.querySelector(".meta").textContent=c.years==="—"?c.type:c.years;
       b.querySelector(".hp").textContent=c.power!=="—"?c.power:(c.engine!=="—"?c.engine:(c.photos?"Photos of the actual car":""));
+      var pr=b.querySelector(".price"), st=b.querySelector(".status");
+      pr.textContent=fmtPrice(c);
+      st.textContent=c.status||"Available"; st.setAttribute("data-s",st.textContent);
+      if(c.status==="Sold") b.classList.add("sold");
       if(c.ref){ var tg=document.createElement("span"); tg.className="tag"; tg.textContent="Reference photo"; b.appendChild(tg); }
       b.onclick=function(){ open(c,b); };
       grid.appendChild(b);
@@ -241,7 +268,7 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
     if(c.photos) c.photos.forEach(function(u,i){ var im=document.createElement("img"); im.src=u; im.alt=c.name+" photo "+(i+1); g.appendChild(im); });
     document.getElementById("pName").textContent=c.name;
     document.getElementById("pDesc").textContent=c.desc+(c.ref?" The photos show this model for reference and are not our stock.":"");
-    var rows=[["Years",c.years],["Group",c.type],["Engine",c.engine],["Power",c.power],["Gearbox",c.gear],["Drive",c.drive],["Weight",c.weight]];
+    var rows=[["Price",fmtPrice(c)],["Status",c.status||"Available"],["Years",c.years],["Group",c.type],["Engine",c.engine],["Power",c.power],["Gearbox",c.gear],["Drive",c.drive],["Weight",c.weight]];
     var dl=document.getElementById("pSpec"); dl.innerHTML="";
     rows.forEach(function(r){
       if(r[1]==="—") return;
@@ -261,7 +288,7 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
   document.getElementById("heroCar").src=IMG.cover;
 
   var fCar=document.getElementById("fCar"), fName=document.getElementById("fName"), fMsg=document.getElementById("fMsg");
-  CARS.forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+" ("+c.years+")"; fCar.appendChild(o); });
+  function fillSelect(){ fCar.innerHTML=""; CARS.forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+(c.years!=="—"?" ("+c.years+")":"")+(c.status&&c.status!=="Available"?" - "+c.status:""); fCar.appendChild(o); }); } fillSelect();
   document.getElementById("phoneShow").textContent=PHONE_SHOW;
   document.getElementById("mailShow").textContent=EMAIL;
   document.getElementById("yr").textContent=new Date().getFullYear();
@@ -279,6 +306,19 @@ footer{border-top:1.5px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mu
     veil.classList.remove("open");
     document.getElementById("contact").scrollIntoView();
   };
+  /* Live cars and enquiries from Supabase (falls back to the cars above if not configured or offline) */
+  var T=window.TJ||{};
+  function sb(path,opt){ opt=opt||{}; opt.headers=Object.assign({apikey:T.key,"Content-Type":"application/json"},opt.headers||{}); return fetch(T.url+"/rest/v1/"+path,opt); }
+  if(T.url&&T.key&&T.url.indexOf("YOUR")<0){
+    sb("cars?published=eq.true&order=sort.asc,created_at.desc").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(rows){
+      CARS=rows.map(function(r){ var ph=(r.photos&&r.photos.length)?r.photos:null;
+        return {name:r.name,years:r.years||"—",type:r.type||"Mark X",color:r.color||"#e8e8ea",engine:r.engine||"—",power:r.power||"—",gear:r.gear||"—",drive:r.drive||"—",weight:r.weight||"—",price:r.price,status:r.status,photos:ph,cover:ph?ph[0]:null,desc:r.description||""}; });
+      bar.innerHTML=""; bar.style.display=""; filter="All"; buildBar(); render(); fillSelect(); links();
+      if(CARS[0]&&CARS[0].cover) document.getElementById("heroCar").src=CARS[0].cover;
+    }).catch(function(){});
+    var sent=function(){ try{ sb("enquiries",{method:"POST",keepalive:true,headers:{Prefer:"return=minimal"},body:JSON.stringify({car:fCar.value.slice(0,200),name:fName.value.trim().slice(0,100),message:text().slice(0,1000)})}); }catch(e){} };
+    document.getElementById("wa").addEventListener("click",sent); document.getElementById("em").addEventListener("click",sent);
+  }
 })();
 </script>
 </body>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>TomJos admin</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f0ec;--s:#fff;--ink:#1d1f22;--mu:#6a6d72;--ln:#d4d0c9;--ac:#1d1f22;--ok:#2e7d4f;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--s:#202327;--ink:#eceae6;--mu:#9a9da3;--ln:#32363b;--ac:#eceae6;--bad:#f2b8b5}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:1rem}h1{font-size:1.4rem;margin:.5rem 0}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:1rem;margin:.75rem 0}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:.55rem .7rem}
+input,select,textarea{width:100%}label{display:grid;gap:.25rem;font-weight:600;font-size:.9rem}
+button{cursor:pointer}button.p{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}button.d{color:var(--bad)}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between}.tabs{display:flex;gap:.5rem}
+.tabs button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
+.row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}.row img{width:84px;height:60px;object-fit:cover;border-radius:6px;background:var(--ln)}
+.row .g{flex:1;min-width:150px}.mu{color:var(--mu);font-size:.9rem}
+.grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.ph{display:flex;gap:.5rem;flex-wrap:wrap}.ph div{position:relative}.ph img{width:110px;height:80px;object-fit:cover;border-radius:6px;display:block}
+.ph button{padding:.1rem .4rem;font-size:.75rem;margin-top:.2rem}
+#msg{min-height:1.5rem;font-weight:600}.err{color:var(--bad)}.good{color:var(--ok)}[hidden]{display:none!important}
+</style></head><body><main>
+<div class="bar"><h1>TomJos admin</h1><button id="out" hidden>Log out</button></div>
+<div id="msg" role="status"></div>
+
+<form id="login" class="card" style="max-width:380px">
+  <label>Email<input id="em" type="email" autocomplete="username" required></label><br>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" required></label><br>
+  <button class="p" type="submit">Log in</button>
+</form>
+
+<div id="app" hidden>
+  <div class="tabs"><button id="t1" aria-pressed="true">Cars</button><button id="t2" aria-pressed="false">Enquiries</button></div>
+
+  <section id="v1">
+    <div class="bar" style="margin-top:.75rem"><span class="mu">Tap a status to change it instantly.</span><button class="p" id="add">+ Add car</button></div>
+    <div id="list"></div>
+    <form id="form" class="card" hidden>
+      <h2 id="ft" style="margin-top:0"></h2>
+      <div class="grid" id="fields"></div><br>
+      <label>Description<textarea id="description" rows="3"></textarea></label><br>
+      <label>Photos (first one is the cover)<input id="files" type="file" accept="image/*" multiple></label>
+      <div class="ph" id="ph" style="margin:.6rem 0"></div>
+      <label style="display:flex;gap:.5rem;align-items:center;font-weight:500"><input id="published" type="checkbox" style="width:auto"> Show on website</label><br>
+      <button class="p" type="submit" id="save">Save car</button> <button type="button" id="cancel">Cancel</button>
+    </form>
+  </section>
+
+  <section id="v2" hidden><div id="enq"></div></section>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var T=window.TJ||{}, tok=sessionStorage.getItem("tjt"), cars=[], edit=null, photos=[];
+  var $=function(i){return document.getElementById(i)};
+  var F=[["name","Name"],["years","Year"],["type","Type (e.g. G’s)"],["engine","Engine"],["power","Power"],["gear","Gearbox"],["drive","Drive"],["weight","Weight"],["price","Price (KSh, numbers only)"],["status","Status"]];
+  function say(t,bad){var m=$("msg");m.textContent=t||"";m.className=bad?"err":"good"}
+  function el(t,p,k){var n=Object.assign(document.createElement(t),p||{});(k||[]).forEach(function(c){n.append(c)});return n}
+  async function api(path,o){o=o||{};o.headers=Object.assign({apikey:T.key,"Content-Type":"application/json"},tok?{Authorization:"Bearer "+tok}:{},o.headers||{});
+    var r=await fetch(T.url+path,o); if(r.status===401||r.status===403&&!tok){out();throw new Error("Please log in again.")}
+    if(!r.ok) throw new Error((await r.text()).slice(0,200)); var t=await r.text(); return t?JSON.parse(t):null}
+  function show(){var on=!!tok;$("login").hidden=on;$("app").hidden=!on;$("out").hidden=!on;if(on)load()}
+  function out(){tok=null;sessionStorage.removeItem("tjt");show()}
+  $("out").onclick=out;
+  if(!T.url||T.url.indexOf("YOUR")>=0){say("Add your Supabase URL and key in config.js first.",1)}
+  $("login").onsubmit=async function(e){e.preventDefault();say("Logging in…");
+    try{var r=await fetch(T.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:T.key,"Content-Type":"application/json"},body:JSON.stringify({email:$("em").value,password:$("pw").value})});
+      var j=await r.json(); if(!r.ok) throw 0; tok=j.access_token; sessionStorage.setItem("tjt",tok); $("pw").value=""; say(""); show()}
+    catch(x){say("Wrong email or password.",1)}};
+
+  async function load(){try{cars=await api("/rest/v1/cars?select=*&order=sort.asc,created_at.desc");drawList();enqLoad()}catch(x){say(x.message,1)}}
+  function drawList(){var l=$("list");l.innerHTML="";
+    if(!cars.length) l.append(el("p",{className:"mu",textContent:"No cars yet. Tap + Add car."}));
+    cars.forEach(function(c){
+      var st=el("select",{});["Available","Reserved","Sold"].forEach(function(s){st.append(el("option",{value:s,textContent:s,selected:c.status===s}))});
+      st.style.width="auto"; st.onchange=function(){patch(c.id,{status:st.value})};
+      var im=el("img",{alt:"",src:(c.photos&&c.photos[0])||"data:image/gif;base64,R0lGODlhAQABAAAAACw="});
+      l.append(el("div",{className:"card row"},[im,
+        el("div",{className:"g"},[el("b",{textContent:c.name}),el("div",{className:"mu",textContent:(c.years||"")+" · "+(c.price?"KSh "+Number(c.price).toLocaleString("en-US"):"No price")+(c.published?"":" · hidden")})]),
+        st,el("button",{textContent:"Edit",onclick:function(){open(c)}}),
+        el("button",{className:"d",textContent:"Delete",onclick:function(){del(c)}})]))})}
+  async function patch(id,b){try{await api("/rest/v1/cars?id=eq."+id,{method:"PATCH",body:JSON.stringify(b),headers:{Prefer:"return=minimal"}});say("Saved.");load()}catch(x){say(x.message,1)}}
+  async function del(c){if(!confirm("Delete "+c.name+"? This cannot be undone."))return;
+    try{await api("/rest/v1/cars?id=eq."+c.id,{method:"DELETE"});say("Deleted.");load()}catch(x){say(x.message,1)}}
+
+  function open(c){edit=c||null;photos=c?(c.photos||[]).slice():[];$("ft").textContent=c?"Edit car":"Add car";var f=$("fields");f.innerHTML="";
+    F.forEach(function(x){var i=x[0]==="status"?el("select",{id:i2(x[0])},["Available","Reserved","Sold"].map(function(s){return el("option",{value:s,textContent:s})})):el("input",{id:i2(x[0]),inputMode:x[0]==="price"?"numeric":"text"});
+      i.value=c&&c[x[0]]!=null?c[x[0]]:(x[0]==="status"?"Available":"");f.append(el("label",{textContent:x[1]},[i]))});
+    $("description").value=c?c.description||"":"";$("published").checked=c?c.published:true;$("files").value="";drawPh();$("form").hidden=false;$("form").scrollIntoView()}
+  function i2(k){return "f_"+k}
+  function drawPh(){var p=$("ph");p.innerHTML="";photos.forEach(function(u,i){
+    var b=el("div",{},[el("img",{src:u,alt:"Photo "+(i+1)}),
+      el("button",{type:"button",textContent:"Remove",onclick:function(){photos.splice(i,1);drawPh()}})]);
+    if(i>0)b.append(el("button",{type:"button",textContent:"Cover",onclick:function(){photos.unshift(photos.splice(i,1)[0]);drawPh()}}));p.append(b)})}
+  $("add").onclick=function(){open(null)};$("cancel").onclick=function(){$("form").hidden=true};
+
+  function shrink(file){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej()},"image/jpeg",.8)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+  async function upload(file){var b=await shrink(file),n=(crypto.randomUUID?crypto.randomUUID():Date.now()+""+Math.random().toString(36).slice(2))+".jpg";
+    var r=await fetch(T.url+"/storage/v1/object/car-photos/"+n,{method:"POST",headers:{apikey:T.key,Authorization:"Bearer "+tok,"Content-Type":"image/jpeg"},body:b});
+    if(!r.ok) throw new Error("Photo upload failed."); return T.url+"/storage/v1/object/public/car-photos/"+n}
+
+  $("form").onsubmit=async function(e){e.preventDefault();var btn=$("save");btn.disabled=true;say("Saving…");
+    try{var fl=$("files").files;for(var i=0;i<fl.length;i++){say("Uploading photo "+(i+1)+" of "+fl.length+"…");photos.push(await upload(fl[i]))}
+      var b={description:$("description").value.trim(),photos:photos,published:$("published").checked};
+      F.forEach(function(x){var v=$(i2(x[0])).value.trim();b[x[0]]=x[0]==="price"?(parseInt(v.replace(/\D/g,""),10)||null):(v||null)});
+      if(!b.name) throw new Error("Name is required.");
+      if(edit) await api("/rest/v1/cars?id=eq."+edit.id,{method:"PATCH",body:JSON.stringify(b),headers:{Prefer:"return=minimal"}});
+      else await api("/rest/v1/cars",{method:"POST",body:JSON.stringify(b),headers:{Prefer:"return=minimal"}});
+      say("Saved.");$("form").hidden=true;load()}catch(x){say(x.message,1)}btn.disabled=false};
+
+  async function enqLoad(){try{var rows=await api("/rest/v1/enquiries?select=*&order=created_at.desc&limit=100"),d=$("enq");d.innerHTML="";
+    if(!rows.length) d.append(el("p",{className:"mu",textContent:"No enquiries yet."}));
+    rows.forEach(function(r){d.append(el("div",{className:"card row"},[el("div",{className:"g"},[el("b",{textContent:r.car||"General"}),
+      el("div",{className:"mu",textContent:new Date(r.created_at).toLocaleString()+(r.name?" · "+r.name:"")}),el("div",{textContent:r.message||""})]),
+      el("button",{className:"d",textContent:"Delete",onclick:async function(){try{await api("/rest/v1/enquiries?id=eq."+r.id,{method:"DELETE"});enqLoad()}catch(x){say(x.message,1)}}})]))})}catch(x){say(x.message,1)}}
+  function tab(n){$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("t1").setAttribute("aria-pressed",n===1);$("t2").setAttribute("aria-pressed",n===2)}
+  $("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+  show();
+})();
+</script></main></body></html>
